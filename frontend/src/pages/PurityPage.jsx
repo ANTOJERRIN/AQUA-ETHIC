@@ -156,7 +156,7 @@ export default function PurityPage({ selectedLocation, setSelectedLocation }) {
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold uppercase tracking-widest text-primary dark:text-primary-fixed bg-primary/10 dark:bg-primary-fixed/20 px-3 py-1 rounded-full">
               {actualDataSource === 'remote' 
-                ? `Verified Water Ledger ID: #RW-${selectedLocation.id.toUpperCase().slice(0, 8)}`
+                ? `Water location ID: #RW-${selectedLocation.id.toUpperCase().slice(0, 8)}`
                 : `📍 IoT Buoy: ${iotData?.device_id || 'AQUA-001'}`
               }
             </span>
@@ -458,12 +458,12 @@ export default function PurityPage({ selectedLocation, setSelectedLocation }) {
           <div className="mt-4 pt-4 border-t border-border-subtle dark:border-dark-border flex flex-wrap justify-between items-center text-xs text-on-surface-variant dark:text-gray-400 gap-2">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-safe-green" />
-              Cryptographic HMAC Verification: <b>{actualDataSource === 'remote' ? 'Passed (Block #4928)' : iotData?.is_verified ? '✅ Verified on Blockchain' : '⏳ Pending'}</b>
+              Data source: <b>{actualDataSource === 'remote' ? 'Remote sensing' : 'IoT telemetry'}</b>
             </span>
             <span>
               {actualDataSource === 'remote' 
                 ? `Ground Resolution: ${selectedLocation.remoteSensing.resolution}`
-                : iotData?.blockchain_tx_hash ? `TX: ${iotData.blockchain_tx_hash.slice(0, 16)}...` : 'No blockchain record'
+                : iotData?.data_hash ? `Reading hash: ${iotData.data_hash.slice(0, 16)}...` : 'No reading hash'
               }
             </span>
           </div>
@@ -625,17 +625,12 @@ export default function PurityPage({ selectedLocation, setSelectedLocation }) {
                     <div className="glass-card dark:bg-dark-surface rounded-2xl border border-border-subtle dark:border-dark-border p-4.5 shadow-sm">
                       <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface-variant dark:text-gray-400">
                         <ShieldCheck className="w-4 h-4 text-safe-green" />
-                        Blockchain Verification
+                        Reading Hash
                       </div>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className={`text-sm font-bold ${iotData.is_verified ? 'text-safe-green' : 'text-caution-amber'}`}>
-                          {iotData.is_verified ? '✅ Verified' : '⏳ Pending'}
+                        <span className="text-sm font-bold break-all">
+                          {iotData.data_hash}
                         </span>
-                        {iotData.blockchain_tx_hash && (
-                          <span className="text-xs text-on-surface-variant dark:text-gray-400 truncate">
-                            TX: {iotData.blockchain_tx_hash.slice(0, 16)}...
-                          </span>
-                        )}
                       </div>
                     </div>
                   )}

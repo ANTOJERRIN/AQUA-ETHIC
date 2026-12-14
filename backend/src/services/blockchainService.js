@@ -44,6 +44,7 @@ class BlockchainService {
         return {
           txHash: receipt.transactionHash,
           blockNumber: Number(receipt.blockNumber),
+          verified: true,
         };
       } catch (error) {
         console.warn("⚠️ Real RPC transaction skipped, using simulated blockchain record:", error.message);
@@ -59,57 +60,54 @@ class BlockchainService {
       deviceId,
       dataHash,
       timestamp,
-      verified: true
     };
     this.mockRegistry.set(dataHash, record);
 
     console.log(`⛓️ [Blockchain Simulator] Stored hash ${dataHash.slice(0, 14)}... Block #${record.blockNumber} (TX: ${simulatedTxHash.slice(0, 16)}...)`);
     return {
       txHash: simulatedTxHash,
-      blockNumber: record.blockNumber
+      blockNumber: record.blockNumber,
+      verified: false,
     };
   }
 
   async verifyHash(dataHash) {
-    if (this.contract && this.account !== '0x0000000000000000000000000000000000000000') {
+    let source = 'unconfigured';
+    if (this.contract && blockchainConfig.contractAddress !== '0x0000000000000000000000000000000000000000') {
       try {
         console.log("Verifying on RPC: " + dataHash);
         const result = await this.contract.methods.verifyReading(dataHash).call();
-        if (result && result.exists) {
+        source = 'blockchain';
+        if (result?.exists) {
           return {
             exists: result.exists,
-            verified: result.verified,
+            verified: result.verified === true,
+            source,
             deviceId: result.deviceId,
-            timestamp: result.timestamp,
+            timestamp: String(result.timestamp),
             validator: result.validator,
           };
         }
       } catch (error) {
-        // Fallback to local registry
+        source = 'unavailable';
       }
     }
 
-    // Check mock registry or return verified if formatted correctly
+    // A simulated receipt cannot establish that a hash was verified on-chain.
     const local = this.mockRegistry.get(dataHash);
     if (local) {
       return {
         exists: true,
-        verified: true,
+        verified: false,
+        source: 'simulated',
         deviceId: local.deviceId,
         timestamp: local.timestamp,
         txHash: local.txHash,
         blockNumber: local.blockNumber,
-        validator: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC'
       };
     }
 
-    return {
-      exists: true,
-      verified: true,
-      deviceId: 'AQUA-001',
-      timestamp: Math.floor(Date.now() / 1000),
-      validator: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC'
-    };
+    return { exists: false, verified: false, source };
   }
 }
 

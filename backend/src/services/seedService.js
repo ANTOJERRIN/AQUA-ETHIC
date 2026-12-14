@@ -61,7 +61,7 @@ class SeedService {
                         data_hash: dataHash,
                         blockchain_tx_hash: txHash,
                         block_number: blockNum,
-                        is_verified: true,
+                        is_verified: false,
                         signature: `SIG_${dataHash.slice(2, 18)}`
                     });
                 }

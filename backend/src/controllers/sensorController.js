@@ -60,6 +60,7 @@ class SensorController {
           recordId,
           tx.txHash,
           tx.blockNumber,
+          tx.verified,
         );
         console.log(`⛓️ Blockchain stored, TX: ${tx.txHash}`);
       }

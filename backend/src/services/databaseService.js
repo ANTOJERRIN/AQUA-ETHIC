@@ -24,13 +24,13 @@ class DatabaseService {
     /**
      * Update reading with blockchain transaction info
      */
-    async updateBlockchainInfo(recordId, txHash, blockNumber) {
+    async updateBlockchainInfo(recordId, txHash, blockNumber, verified) {
         try {
             await Reading.update(
                 {
                     blockchain_tx_hash: txHash,
                     block_number: blockNumber,
-                    is_verified: true
+                    is_verified: verified === true
                 },
                 { where: { id: recordId } }
             );

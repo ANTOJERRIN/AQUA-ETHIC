@@ -71,7 +71,8 @@ class TelemetrySimulator {
             await databaseService.updateBlockchainInfo(
                 recordId,
                 tx.txHash,
-                tx.blockNumber
+                tx.blockNumber,
+                tx.verified
             );
         }
 

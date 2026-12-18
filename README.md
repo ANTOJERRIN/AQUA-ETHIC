@@ -449,3 +449,8 @@ The long-term goal is a pipeline where a water-quality observation can be traced
 ## 📄 License
 
 No repository-wide license is currently documented. Add an explicit `LICENSE` file before distributing the project under defined licensing terms.
+
+
+## Contributors
+
+- OpenAI Codex — contributed to the code in collaboration with the project owner.

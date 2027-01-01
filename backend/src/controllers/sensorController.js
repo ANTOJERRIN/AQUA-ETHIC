@@ -2,6 +2,8 @@ const { generateHash } = require("../utils/hash");
 const databaseService = require("../services/databaseService");
 const blockchainService = require("../services/blockchainService");
 
+const { historyLimit } = require("../utils/historyLimit");
+
 class SensorController {
   /**
    * POST /api/sensor-data
@@ -114,7 +116,10 @@ class SensorController {
   async getHistory(req, res) {
     try {
       const { deviceId } = req.params;
-      const { limit = 100 } = req.query;
+      const limit = historyLimit(req.query.limit);
+      if (limit === null) {
+        return res.status(400).json({ error: "limit must be an integer between 1 and 1000" });
+      }
 
       if (!deviceId) {
         return res.status(400).json({ error: "deviceId is required" });
@@ -122,7 +127,7 @@ class SensorController {
 
       const readings = await databaseService.getHistory(
         deviceId,
-        parseInt(limit),
+        limit,
       );
 
       res.json({
